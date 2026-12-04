@@ -88,14 +88,14 @@ Le scan tourne en arrière-plan et le jeu ne l'attend pas. La durée du scan s'a
 
 **À droite**, les adresses suivies. Touchez-en une pour la nommer (nom tapé, ou voiture_x, voiture_y, voiture_z, vitesse) ou la **Retirer**.
 - **Enregistrer** écrit `Android/data/com.armsx2.gt3map/files/memoire/<série>.json`, par exemple `SCES-50294.json` : le jeu, sa série, son CRC, puis pour chaque adresse son nom, son adresse et sa valeur à ce moment. Le fichier est relu à la prochaine ouverture de l'outil pour ce jeu.
-- **Exporter** enregistre, puis ouvre le menu Partager d'Android avec le contenu du fichier.
+- **Exporter** enregistre, puis ouvre le menu Partager d'Android sur l'écran du haut, avec le contenu du fichier.
 
 Les adresses sont celles de la RAM EE (de 0x00000000 à 0x01FFFFFC), comme dans le débogueur de PCSX2.
 
 **Trouver la position de la voiture (méthode courte).** Ne mettez pas le jeu en pause pendant les scans : à l'arrêt, la voiture est immobile mais le jeu tourne.
 1. Voiture arrêtée sur la piste : **Nouveau scan**.
 2. Attendez 2 secondes sans bouger : **N'a pas changé**. Recommencez deux ou trois fois.
-3. Roulez un peu, puis arrêtez-vous : **A changé**. Attendez sans bouger : **N'a pas changé**.
+3. Roulez un peu, arrêtez-vous et attendez 2 secondes que la voiture soit immobile : **A changé**. Attendez encore : **N'a pas changé**.
 4. Répétez l'étape 3 (tout droit, en tournant, en marche arrière) jusqu'à moins de 50 candidats.
 5. Regardez la liste en roulant : les coordonnées bougent avec la voiture, souvent trois adresses qui se suivent (x, y, z, à 4 octets d'écart). Suivez-les, nommez-les, **Enregistrer**, **Exporter**.
 
