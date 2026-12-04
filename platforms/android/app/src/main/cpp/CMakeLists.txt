@@ -326,6 +326,7 @@ add_library(emucore SHARED
 	native-lib.cpp
 	remote_play.cpp
 	remote_play_upnp.cpp
+	memscan.cpp # fork: read-only memory tool, see PANNEAU-ECRAN-BAS.md
 )
 
 # Android before 10 (API 29) has no ELF TLS. Its linker ignores R_AARCH64_TLSDESC, so the descriptor

@@ -438,6 +438,9 @@ object SecondScreen {
         /** "+ Ajouter": the tiles that are not on the panel, over the whole panel while open. */
         private lateinit var picker: View
         private lateinit var pickerList: android.widget.GridLayout
+        /** The panel's root, which the memory tool is laid over; the tool is built on first use. */
+        private lateinit var root: android.widget.FrameLayout
+        private var memoryTool: MemoryToolView? = null
         private var editing = false
         private var resetArmedUntil = 0L
         /** Null when the top bar is off; the clock and battery are grid tiles then instead. */
@@ -507,13 +510,12 @@ object SecondScreen {
             content.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
             picker = buildPicker().apply { visibility = View.GONE }
-            setContentView(
-                android.widget.FrameLayout(context).apply {
-                    background = panelBackground(context)
-                    addView(content, android.widget.FrameLayout.LayoutParams(-1, -1))
-                    addView(picker, android.widget.FrameLayout.LayoutParams(-1, -1))
-                },
-            )
+            root = android.widget.FrameLayout(context).apply {
+                background = panelBackground(context)
+                addView(content, android.widget.FrameLayout.LayoutParams(-1, -1))
+                addView(picker, android.widget.FrameLayout.LayoutParams(-1, -1))
+            }
+            setContentView(root)
             syncLayout()
             updateStats()
         }
@@ -541,6 +543,7 @@ object SecondScreen {
         fun edit(on: Boolean) {
             if (editing == on) return
             editing = on
+            if (on) memoryTool?.close()
             grid.editing = on
             statusBar.visibility = if (on) View.GONE else View.VISIBLE
             editBar.visibility = if (on) View.VISIBLE else View.GONE
@@ -979,11 +982,21 @@ object SecondScreen {
                 SecondScreenTile.HIDE ->
                     MainActivityRuntime.instance?.let { SecondScreen.set(it.applicationContext, false) }
                 SecondScreenTile.RESOLUTION -> cycleResolution()
+                SecondScreenTile.MEMORY -> openMemoryTool()
                 else -> Unit
             }
             // Reflect the new state immediately rather than at the next 500ms tick — a tile that
             // updates half a second after the tap reads as a missed press.
             updateStats()
+        }
+
+        /** Fork: the read-only memory tool (MemoryTool.kt), over the whole panel. */
+        private fun openMemoryTool() {
+            val tool = memoryTool ?: MemoryToolView(context, ACCENT, TEXT, TEXT_DIM, TILE_ACTION).also {
+                memoryTool = it
+                root.addView(it, android.widget.FrameLayout.LayoutParams(-1, -1))
+            }
+            tool.open()
         }
 
         /** When the Résolution tile last acted, so a burst of taps makes one change rather than a

@@ -78,4 +78,6 @@ enum class SecondScreenTile(val id: String, val labelKey: String, val stat: Bool
     // Fork (see PANNEAU-ECRAN-BAS.md): switches the internal resolution between x2 and x3, live.
     // The label is the text itself: I18n falls back to the key, so no translation table changes.
     RESOLUTION("resolution", "Résolution", icon = "▦"),
+    // Fork: opens the read-only memory tool (MemoryTool.kt) over the panel. Not in the default layout.
+    MEMORY("memory", "Outil mémoire", icon = "◎"),
 }

@@ -9,6 +9,7 @@ Ce fork d'ARMSX2 modifie le panneau qui s'affiche sur le second écran (Retroid 
 - **Disposition par jeu**, avec l'option « Même disposition pour tous les jeux ».
 - **Jaquette** aux proportions de l'image, sans cadre ni texte. Le titre est dans la case « Jeu ».
 - **Case « Résolution »** : passe de x2 à x3, et inversement, en direct.
+- **Outil mémoire** (case absente par défaut) : cherche en lecture seule où le jeu range une valeur.
 - La carte GT3 des versions précédentes a été retirée.
 
 ## Installer
@@ -70,9 +71,38 @@ Les cases Macro 1 à 4 ne sont pas affichées par défaut. Une macro sans bouton
 
 Ensuite, ajoutez la case **Macro 1**, avec la puce dans Paramètres → Appli → Disposition du panneau ou avec **+ Ajouter** dans l'éditeur.
 
+## Outil mémoire (lecture seule)
+
+Il sert à trouver où le jeu range une valeur, par exemple la position de la voiture dans Gran Turismo 3. Il ne fait que lire la mémoire du jeu : il ne peut rien y écrire.
+
+**L'ouvrir.** Ajoutez la case **Outil mémoire**, absente par défaut : puce dans Paramètres → Appli → Disposition du panneau, ou **+ Ajouter** dans l'éditeur. Pendant une partie, touchez la case. **Fermer** revient au panneau sans perdre le scan.
+
+**Les boutons du bas :**
+- **Nouveau scan** : toutes les adresses de la RAM du jeu (32 Mo) qui contiennent un nombre à virgule (float 32 bits) deviennent candidates.
+- **A changé**, **N'a pas changé**, **A augmenté**, **A diminué** : gardent les candidats dont la valeur a changé, n'a pas changé, a monté ou a baissé depuis le scan précédent.
+- **Égal à…** : un pavé numérique ; garde les valeurs égales au nombre tapé, arrondi (12.5 garde de 12.45 à 12.55).
+
+Le scan tourne en arrière-plan et le jeu ne l'attend pas. La durée du scan s'affiche à côté du nombre de candidats.
+
+**À gauche**, les candidats et leur valeur en direct : les 50 premiers, ou tous s'il en reste 50 ou moins. Touchez un candidat pour le suivre (★), touchez-le encore pour ne plus le suivre.
+
+**À droite**, les adresses suivies. Touchez-en une pour la nommer (nom tapé, ou voiture_x, voiture_y, voiture_z, vitesse) ou la **Retirer**.
+- **Enregistrer** écrit `Android/data/com.armsx2.gt3map/files/memoire/<série>.json`, par exemple `SCES-50294.json` : le jeu, sa série, son CRC, puis pour chaque adresse son nom, son adresse et sa valeur à ce moment. Le fichier est relu à la prochaine ouverture de l'outil pour ce jeu.
+- **Exporter** enregistre, puis ouvre le menu Partager d'Android avec le contenu du fichier.
+
+Les adresses sont celles de la RAM EE (de 0x00000000 à 0x01FFFFFC), comme dans le débogueur de PCSX2.
+
+**Trouver la position de la voiture (méthode courte).** Ne mettez pas le jeu en pause pendant les scans : à l'arrêt, la voiture est immobile mais le jeu tourne.
+1. Voiture arrêtée sur la piste : **Nouveau scan**.
+2. Attendez 2 secondes sans bouger : **N'a pas changé**. Recommencez deux ou trois fois.
+3. Roulez un peu, puis arrêtez-vous : **A changé**. Attendez sans bouger : **N'a pas changé**.
+4. Répétez l'étape 3 (tout droit, en tournant, en marche arrière) jusqu'à moins de 50 candidats.
+5. Regardez la liste en roulant : les coordonnées bougent avec la voiture, souvent trois adresses qui se suivent (x, y, z, à 4 octets d'écart). Suivez-les, nommez-les, **Enregistrer**, **Exporter**.
+
 ## Pour les développeurs
 
 - Code ajouté : `platforms/android/app/src/main/java/com/armsx2/SecondScreenGrid.kt`. Il contient le modèle de disposition (`SecondScreenLayout`) et la vue grille avec l'éditeur (`PanelGrid`).
+- Outil mémoire : `platforms/android/app/src/main/cpp/memscan.cpp` (le scan, en lecture seule) et `platforms/android/app/src/main/java/com/armsx2/MemoryTool.kt` (l'écran et le fichier JSON).
 - Modifiés :
   - `SecondScreen.kt` : construction du panneau, jaquette, case Résolution ;
   - `SecondScreenTiles.kt` : case `RESOLUTION` ; l'ancienne liste ordonnée est retirée ;
