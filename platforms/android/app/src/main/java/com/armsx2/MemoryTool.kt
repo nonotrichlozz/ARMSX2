@@ -78,12 +78,9 @@ class MemoryToolView(
     private val nameTitle = label(16f, inkDim)
     private val nameField = EditText(context)
 
-    private var candidates = IntArray(0)
     private val candidateRows = ArrayList<TextView>()
-    private val watches = ArrayList<Watch>()
     private val watchRows = ArrayList<TextView>()
     private var busy = false
-    private var serial: String? = null
     private var naming: Watch? = null
     private var typed = ""
 
@@ -182,10 +179,14 @@ class MemoryToolView(
         if (now != serial) {
             serial = now
             runCatching { MemScan.reset() }
-            showCandidates(IntArray(0))
-            status.text = START
+            candidates = IntArray(0)
+            statusText = START
             load()
         }
+        // This view may be new, the panel rebuilt since (see the companion): show what is kept.
+        status.text = statusText
+        showCandidates(candidates)
+        showWatches()
         visibility = VISIBLE
         removeCallbacks(tick)
         post(tick)
@@ -217,10 +218,11 @@ class MemoryToolView(
                 .getOrDefault(-1)
             val ms = SystemClock.elapsedRealtime() - start
             val shown = if (n > 0) runCatching { MemScan.list(SHOWN) }.getOrNull() ?: IntArray(0) else IntArray(0)
-            post {
+            // Not post(): a view taken down meanwhile never runs it, and the result would be lost.
+            main.post {
                 busy = false
                 scanButtons.forEach { it.alpha = 1f }
-                status.text = when {
+                statusText = when {
                     n == -1 -> NO_GAME
                     n == -2 -> START
                     n == 0 -> "Plus aucun candidat : recommencez avec « Nouveau scan »"
@@ -228,6 +230,7 @@ class MemoryToolView(
                     n == 1 -> "1 candidat ($ms ms)"
                     else -> "$n candidats ($ms ms)"
                 }
+                status.text = statusText
                 if (n >= 0) showCandidates(shown)
             }
         }
@@ -552,6 +555,15 @@ class MemoryToolView(
         const val START = "Touchez « Nouveau scan » pour commencer"
         const val NO_GAME = "Lancez d'abord un jeu"
         val NAMES = listOf("voiture_x", "voiture_y", "voiture_z", "vitesse")
+
+        // The tool's state lives as long as the scan in memscan.cpp, i.e. the app's process. The
+        // panel, and this view with it, is rebuilt each time the app comes back to the foreground
+        // (after the share sheet, the Home button, sleep): a search must not start over then.
+        private var serial: String? = null
+        private var candidates = IntArray(0)
+        private val watches = ArrayList<Watch>()
+        private var statusText: CharSequence = START
+        private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
         fun hex(address: Int) = String.format(Locale.US, "0x%08X", address)
 
