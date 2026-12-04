@@ -64,6 +64,8 @@ class MemoryToolView(
     private val ink: Int,
     private val inkDim: Int,
     private val tile: Int,
+    /** GT3 map fork: true while the name sheet is open, the only time the panel may take the keys. */
+    private val onTyping: (Boolean) -> Unit = {},
 ) : FrameLayout(context) {
 
     private class Watch(var name: String, val address: Int)
@@ -332,14 +334,18 @@ class MemoryToolView(
         nameTitle.text = "Nom de l'adresse ${hex(w.address)}"
         nameField.setText(w.name)
         nameSheet.visibility = VISIBLE
+        onTyping(true)
     }
 
     private fun closeName() {
+        val wasOpen = nameSheet.visibility == VISIBLE
         nameSheet.visibility = GONE
         naming = null
         nameField.clearFocus()
         (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
             ?.hideSoftInputFromWindow(nameField.windowToken, 0)
+        // The controller goes back to the game.
+        if (wasOpen) onTyping(false)
     }
 
     private fun rename(name: String) {

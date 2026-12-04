@@ -10,6 +10,7 @@ Ce fork d'ARMSX2 modifie le panneau qui s'affiche sur le second écran (Retroid 
 - **Jaquette** aux proportions de l'image, sans cadre ni texte. Le titre est dans la case « Jeu ».
 - **Case « Résolution »** : passe de x2 à x3, et inversement, en direct.
 - **Outil mémoire** (case absente par défaut) : cherche en lecture seule où le jeu range une valeur.
+- **La manette reste au jeu** quand vous touchez l'écran du bas : plus besoin de retoucher l'écran du haut. Seule exception : pendant que vous tapez le nom d'une adresse dans l'Outil mémoire. La manette revient au jeu dès que la fiche du nom se ferme.
 - La carte GT3 des versions précédentes a été retirée.
 
 ## Installer
@@ -104,7 +105,7 @@ Les adresses sont celles de la RAM EE (de 0x00000000 à 0x01FFFFFC), comme dans 
 - Code ajouté : `platforms/android/app/src/main/java/com/armsx2/SecondScreenGrid.kt`. Il contient le modèle de disposition (`SecondScreenLayout`) et la vue grille avec l'éditeur (`PanelGrid`).
 - Outil mémoire : `platforms/android/app/src/main/cpp/memscan.cpp` (le scan, en lecture seule) et `platforms/android/app/src/main/java/com/armsx2/MemoryTool.kt` (l'écran et le fichier JSON).
 - Modifiés :
-  - `SecondScreen.kt` : construction du panneau, jaquette, case Résolution ;
+  - `SecondScreen.kt` : construction du panneau, jaquette, case Résolution ; fenêtre du panneau non focusable (`FLAG_NOT_FOCUSABLE`), sauf pendant la saisie d'un nom dans l'Outil mémoire ;
   - `SecondScreenTiles.kt` : case `RESOLUTION` ; l'ancienne liste ordonnée est retirée ;
   - `ui/settings/AppTab.kt` : réglages.
 - Préférences : `secondScreen.grid` (disposition commune), `secondScreen.grid.game.<série>` (disposition par jeu), `secondScreen.grid.shared`, `secondScreen.resolution.remember`.

@@ -276,6 +276,11 @@ object SecondScreen {
     private const val RESOLUTION_DEBOUNCE_MS = 1500L
     private const val RESET_LABEL = "Réinitialiser"
 
+    /** GT3 map fork: the panel's window takes touches but never the controller (see Panel.onCreate). */
+    private const val KEYS_OFF = android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+        android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+        android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
+
     /** Off: a change from the Résolution tile lasts until the game stops (boot pushes the stored
      *  value again). On: it is also saved as the running game's own resolution. */
     val resRemember = mutableStateOf(false)
@@ -516,6 +521,11 @@ object SecondScreen {
                 addView(picker, android.widget.FrameLayout.LayoutParams(-1, -1))
             }
             setContentView(root)
+            // GT3 map fork: the panel never takes the controller. Touching a window that can take key
+            // focus moves the focus to that screen, so the pad drove this panel instead of the game
+            // until the top screen was touched again. Touches still work; the pad stays with the game.
+            window?.addFlags(KEYS_OFF)
+            root.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
             syncLayout()
             updateStats()
         }
@@ -992,11 +1002,31 @@ object SecondScreen {
 
         /** Fork: the read-only memory tool (MemoryTool.kt), over the whole panel. */
         private fun openMemoryTool() {
-            val tool = memoryTool ?: MemoryToolView(context, ACCENT, TEXT, TEXT_DIM, TILE_ACTION).also {
-                memoryTool = it
-                root.addView(it, android.widget.FrameLayout.LayoutParams(-1, -1))
-            }
+            val tool = memoryTool ?: MemoryToolView(context, ACCENT, TEXT, TEXT_DIM, TILE_ACTION) { typing(it) }
+                .also {
+                    memoryTool = it
+                    root.addView(it, android.widget.FrameLayout.LayoutParams(-1, -1))
+                }
             tool.open()
+        }
+
+        /** GT3 map fork: the memory tool's name field needs the keyboard, so the panel can take key
+         *  focus while that sheet is open, and only then. Touching the panel moved the keys to this
+         *  screen; bringing the game's task to the front gives them back, as a touch on the top
+         *  screen would. Nothing is restarted: the game's activity is already the one in front.
+         *  Not gated on the game's hasWindowFocus(): with a focus per screen (this handheld) it stays
+         *  true while the keys go to this screen. */
+        private fun typing(on: Boolean) {
+            val w = window ?: return
+            if (on) w.clearFlags(KEYS_OFF) else w.addFlags(KEYS_OFF)
+            root.descendantFocusability =
+                if (on) ViewGroup.FOCUS_AFTER_DESCENDANTS else ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            val game = MainActivityRuntime.instance
+            if (on || game == null || android.os.Build.VERSION.SDK_INT < 29) return
+            runCatching {
+                game.getSystemService(android.app.ActivityManager::class.java)?.appTasks
+                    ?.firstOrNull { it.taskInfo.taskId == game.taskId }?.moveToFront()
+            }
         }
 
         /** When the Résolution tile last acted, so a burst of taps makes one change rather than a
