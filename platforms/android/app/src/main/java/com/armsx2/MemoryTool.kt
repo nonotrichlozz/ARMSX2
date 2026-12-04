@@ -103,7 +103,7 @@ class MemoryToolView(
         visibility = GONE
         // Takes every touch, so nothing on the panel under it is pressed.
         isClickable = true
-        setBackgroundColor(0xF5000000.toInt())
+        setBackgroundColor(GROUND)
         val pad = dp(10)
         val gap = dp(6)
 
@@ -409,7 +409,9 @@ class MemoryToolView(
             }.isSuccess
             post {
                 watchTitle.text = if (ok) "Enregistré : memoire/${out.name}" else "Échec de l'enregistrement"
-                if (ok && share) com.armsx2.remoteplay.shareText(context, json)
+                // From the game's activity, so the share sheet opens on the top screen: on this one it
+                // would open behind the panel, which is always drawn over any app.
+                if (ok && share) com.armsx2.remoteplay.shareText(MainActivityRuntime.instance ?: context, json)
             }
         }
     }
@@ -420,7 +422,7 @@ class MemoryToolView(
         orientation = LinearLayout.VERTICAL
         visibility = GONE
         isClickable = true
-        setBackgroundColor(0xFA000000.toInt())
+        setBackgroundColor(GROUND)
         val pad = dp(12)
         val m = dp(4)
         setPadding(pad, pad, pad, pad)
@@ -451,7 +453,7 @@ class MemoryToolView(
         orientation = LinearLayout.VERTICAL
         visibility = GONE
         isClickable = true
-        setBackgroundColor(0xFA000000.toInt())
+        setBackgroundColor(GROUND)
         val pad = dp(14)
         val m = dp(4)
         setPadding(pad, pad, pad, pad)
@@ -461,7 +463,15 @@ class MemoryToolView(
             setTextColor(ink)
             setSingleLine()
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            imeOptions = EditorInfo.IME_ACTION_DONE
+            // Not the full-screen keyboard: the field stays in sight above it.
+            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+                EditorInfo.IME_FLAG_NO_FULLSCREEN
+            background = GradientDrawable().apply {
+                cornerRadius = density * 12f
+                setColor(tile)
+                setStroke(dp(2), accent)
+            }
+            setPadding(dp(14), 0, dp(14), 0)
             setOnEditorActionListener { _, _, _ ->
                 rename(text.toString())
                 true
@@ -534,6 +544,8 @@ class MemoryToolView(
     private companion object {
         /** Under this many, every candidate is listed. */
         const val SHOWN = 50
+        /** Opaque, so the panel under the tool does not show through its text. */
+        val GROUND = 0xFF0B0E13.toInt()
         const val REFRESH_MS = 250L
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
