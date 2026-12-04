@@ -1025,7 +1025,7 @@ object SecondScreen {
             if (on || game == null || android.os.Build.VERSION.SDK_INT < 29) return
             runCatching {
                 game.getSystemService(android.app.ActivityManager::class.java)?.appTasks
-                    ?.firstOrNull { it.taskInfo.taskId == game.taskId }?.moveToFront()
+                    ?.firstOrNull { it.taskInfo?.taskId == game.taskId }?.moveToFront()
             }
         }
 
