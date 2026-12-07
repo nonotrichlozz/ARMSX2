@@ -6358,13 +6358,15 @@ open class MainActivityRuntime : ComponentActivity() {
         com.armsx2.LaunchExtras.take(intent)
         val raw = extractLaunchUri(intent) ?: return
         persistReadGrant(intent, raw)
+        // GT3 map fork: ES-DE's link only opens through our own game-folder grant (see FrontendUri).
+        val held = com.armsx2.FrontendUri.throughHeldFolder(this, raw)
         // Frontends (Cocoon/Daijisho/ES-DE) list the .cue, since that's the canonical disc
         // descriptor for a cue+bin rip — but the core has no cue parser and .cue isn't in its
         // disc whitelist (VMManager::IsDiscFileName), so booting one fails outright. Resolve
         // the cue's first FILE "<name>" BINARY entry to its sibling track and launch that.
         // Falls back to the original URI whenever anything fails, so a launch that already
         // worked (.iso/.bin/.chd) can never be made worse by this.
-        val uri = resolveCueToTrack(raw) ?: raw
+        val uri = resolveCueToTrack(held) ?: held
         currentGame.value = null
         pendingExternalLaunch.value = uri.toString()
         launchPendingExternalGameIfReady()

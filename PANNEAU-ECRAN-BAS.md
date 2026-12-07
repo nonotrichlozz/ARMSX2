@@ -104,6 +104,7 @@ Les adresses sont celles de la RAM EE (de 0x00000000 à 0x01FFFFFC), comme dans 
 
 - Code ajouté : `platforms/android/app/src/main/java/com/armsx2/SecondScreenGrid.kt`. Il contient le modèle de disposition (`SecondScreenLayout`) et la vue grille avec l'éditeur (`PanelGrid`).
 - Outil mémoire : `platforms/android/app/src/main/cpp/memscan.cpp` (le scan, en lecture seule) et `platforms/android/app/src/main/java/com/armsx2/MemoryTool.kt` (l'écran et le fichier JSON).
+- Lancement depuis ES-DE : `platforms/android/app/src/main/java/com/armsx2/FrontendUri.kt` (test : `src/test/.../FrontendUriTest.kt`). ES-DE envoie le jeu sans autorisation de lecture et avec son propre nom de dossier (`ps2`). Le lien est donc refait à travers le dossier de jeux que l'appli a reçu (`PS2`, majuscules ignorées) : c'est le même lien que celui de la bibliothèque. Il est appelé dans `runtime/MainActivityRuntime.kt`, `handleExternalLaunchIntent` (2 lignes).
 - Modifiés :
   - `SecondScreen.kt` : construction du panneau, jaquette, case Résolution ; fenêtre du panneau non focusable (`FLAG_NOT_FOCUSABLE`), sauf pendant la saisie d'un nom dans l'Outil mémoire ;
   - `SecondScreenTiles.kt` : case `RESOLUTION` ; l'ancienne liste ordonnée est retirée ;
