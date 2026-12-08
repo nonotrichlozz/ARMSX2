@@ -81,6 +81,7 @@ Il sert à trouver où le jeu range une valeur, par exemple la position de la vo
 **Les boutons du bas :**
 - **Nouveau scan** : toutes les adresses de la RAM du jeu (32 Mo) qui contiennent un nombre à virgule (float 32 bits) deviennent candidates.
 - **A changé**, **N'a pas changé**, **A augmenté**, **A diminué** : gardent les candidats dont la valeur a changé, n'a pas changé, a monté ou a baissé depuis le scan précédent.
+  Pour « A changé » et « N'a pas changé », un écart de moins de 0,1 % ne compte pas (moins de 0,001 pour un nombre plus petit que 1). En effet, une voiture arrêtée tremble un peu sur ses suspensions.
 - **Égal à…** : un pavé numérique ; garde les valeurs égales au nombre tapé, arrondi (12.5 garde de 12.45 à 12.55).
 
 Le scan tourne en arrière-plan et le jeu ne l'attend pas. La durée du scan s'affiche à côté du nombre de candidats.
@@ -93,7 +94,9 @@ Le scan tourne en arrière-plan et le jeu ne l'attend pas. La durée du scan s'a
 
 Les adresses sont celles de la RAM EE (de 0x00000000 à 0x01FFFFFC), comme dans le débogueur de PCSX2.
 
-**Trouver la position de la voiture (méthode courte).** Ne mettez pas le jeu en pause pendant les scans : à l'arrêt, la voiture est immobile mais le jeu tourne.
+**Trouver la position de la voiture (méthode courte).** Ne mettez pas le jeu en pause pendant les scans.
+
+**Gardez le frein appuyé pendant chaque scan fait à l'arrêt** (Carré dans Gran Turismo 3). Avec une boîte automatique, une voiture arrêtée avance toute seule au ralenti, et sa position change.
 1. Voiture arrêtée sur la piste : **Nouveau scan**.
 2. Attendez 2 secondes sans bouger : **N'a pas changé**. Recommencez deux ou trois fois.
 3. Roulez un peu, arrêtez-vous et attendez 2 secondes que la voiture soit immobile : **A changé**. Attendez encore : **N'a pas changé**.

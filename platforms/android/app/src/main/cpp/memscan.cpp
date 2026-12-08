@@ -63,6 +63,19 @@ namespace
 	{
 		return (v & 0x7F800000u) != 0x7F800000u;
 	}
+
+	// GT3 map fork: a stopped car is never quite still. Even with the brake held, its suspension moves
+	// its position in the fourth decimal between two scans, so an exact compare lost x, y and z at
+	// the first "N'a pas changé". Within 0.1 % of the last value (0.001 below 1) is the same value.
+	constexpr bool Close(float f, float p)
+	{
+		const float d = f > p ? f - p : p - f;
+		const float m = p < 0 ? -p : p;
+		return d <= 0.001f * (m > 1.0f ? m : 1.0f);
+	}
+	// Read in GT3: a braked car between two scans, then two places on the track.
+	static_assert(Close(-568.7877f, -568.7875f) && Close(25.5694f, 25.5695f) && Close(0.0005f, 0.0f));
+	static_assert(!Close(-568.7875f, -546.845f) && !Close(1.01f, 1.0f) && !Close(0.01f, 0.0f));
 } // namespace
 
 // Starts over: every word holding a finite float is a candidate. Returns how many, or -1 with no game.
@@ -114,8 +127,8 @@ Java_com_armsx2_MemScan_next(JNIEnv*, jclass, jint mode, jfloat target, jfloat t
 			bool ok;
 			switch (mode)
 			{
-				case CHANGED: ok = now != was; break;
-				case UNCHANGED: ok = now == was; break;
+				case CHANGED: ok = !Close(f, p); break;
+				case UNCHANGED: ok = Close(f, p); break;
 				case INCREASED: ok = f > p; break;
 				case DECREASED: ok = f < p; break;
 				default: ok = std::fabs(f - target) <= tolerance; break;
